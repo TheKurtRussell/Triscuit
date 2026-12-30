@@ -9,7 +9,7 @@ A wardriving cluster made only of Seeed XIAO ESP32-C5 boards: one hub and up to 
 It grew out of [biscuit-diy-esp32](https://github.com/TheKurtRussell/biscuit-diy-esp32), which stays as it is. The Tab5 and Cardputer ADV managers there, and the Biscuit Manager app, work with the hub because it speaks the same protocol.
 
 ## Use
-Flash and pair from the [web flasher](https://thekurtrussell.github.io/triscuit/).
+Flash and pair from the [web flasher](https://thekurtrussell.github.io/Triscuit/).
 
 ## Who scans what
 The hub shares the work out again whenever a node comes or goes.
