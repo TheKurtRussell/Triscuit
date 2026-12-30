@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Triscuit flasher</title>
+<script type="module" src="https://unpkg.com/esp-web-tools@10/dist/web/install-button.js?module"></script>
+<style>
+  :root { color-scheme: light dark; }
+  body { font: 17px/1.55 system-ui, sans-serif; max-width: 38rem; margin: 3rem auto; padding: 0 1.25rem; }
+  h1 { font-size: 1.9rem; line-height: 1.2; }
+  h2 { font-size: 1.35rem; margin-top: 2.5rem; }
+  button { font: inherit; font-weight: 600; padding: .7rem 1.3rem; border: 0; border-radius: .5rem; background: #a8541c; color: #fff; cursor: pointer; }
+  li { margin: .35rem 0; }
+  td, th { text-align: left; padding: .3rem 1.2rem .3rem 0; vertical-align: top; }
+</style>
+</head>
+<body>
+<h1>Triscuit</h1>
+<p>A wardriving cluster of Seeed XIAO ESP32-C5 boards: one hub and up to 16 nodes. The Tab5 manager, Cardputer manager or Biscuit Manager app sees the hub as a single Biscuit. Unofficial and experimental.</p>
+<p>These buttons replace whatever firmware is on the board. They need Chrome or Edge on a computer.</p>
+
+<h2>1. Flash one hub</h2>
+<esp-web-install-button manifest="manifest-hub.json">
+  <button slot="activate">Connect and install the hub</button>
+  <p slot="unsupported">Open this page in Chrome or Edge on a computer.</p>
+</esp-web-install-button>
+
+<h2>2. Flash every other board as a node</h2>
+<esp-web-install-button manifest="manifest-node.json">
+  <button slot="activate">Connect and install a node</button>
+  <p slot="unsupported">Open this page in Chrome or Edge on a computer.</p>
+</esp-web-install-button>
+<p>If a board does not connect: hold BOOT, tap RESET, release BOOT, then try again. Tap RESET when it is done.</p>
+
+<h2>3. Pair and drive</h2>
+<ol>
+  <li>Fit the antennas and put the nodes right next to the hub.</li>
+  <li>Power the hub, then the nodes. New nodes can join for two minutes after the hub starts, or at any time while it has none.</li>
+  <li>A node has joined when its fast blinking stops.</li>
+  <li>Switch the Biscuit bridge off, then pair your manager with the Triscuit hub and start a drive. Every node's light turns solid.</li>
+</ol>
+<table>
+  <tr><th>Light</th><th>Hub</th><th>Node</th></tr>
+  <tr><td>Fast blink</td><td>No nodes</td><td>Looking for the hub</td></tr>
+  <tr><td>Slow blink</td><td>Waiting for the manager</td><td>Short blip: ready, not scanning</td></tr>
+  <tr><td>Solid</td><td>Manager connected</td><td>Scanning</td></tr>
+</table>
+<p>Hold BOOT for 3 seconds on the hub to forget all nodes, or on a node to forget its hub.</p>
+
+<h2>If something is wrong</h2>
+<p>Press the hub button above, pick the hub and open <b>Logs &amp; Console</b>. Every 10 seconds it lists each node, its job, how much it found and its signal.</p>
+<p>Full images for other flashers, written at offset 0x0: <a href="hub/triscuit-hub-full.bin" download>hub</a>, <a href="node/triscuit-node-full.bin" download>node</a>.</p>
+<p><small>Version 0.1.0. <a href="https://github.com/TheKurtRussell/triscuit">Source</a></small></p>
+</body>
+</html>

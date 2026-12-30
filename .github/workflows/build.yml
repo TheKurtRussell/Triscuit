@@ -1,0 +1,79 @@
+name: Build and publish web flasher
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test the cluster and hub logic
+        run: |
+          for t in cluster hub; do
+            g++ -std=c++17 -Wall -Wextra -fsanitize=address,undefined -Ilib/Triscuit/src test/test_$t.cpp -o /tmp/$t
+            /tmp/$t
+          done
+  build:
+    needs: test
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - { sketch: TriscuitHub, name: hub }
+          - { sketch: TriscuitNode, name: node }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: arduino/setup-arduino-cli@v2
+      - name: Install ESP32 core and NimBLE (the versions the Biscuit bridge was proven with)
+        run: |
+          arduino-cli config init
+          arduino-cli config add board_manager.additional_urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
+          arduino-cli core update-index
+          arduino-cli core install esp32:esp32@3.3.4
+          arduino-cli lib install "NimBLE-Arduino@2.6.1"
+      - name: Compile
+        run: arduino-cli compile --fqbn esp32:esp32:XIAO_ESP32C5:PartitionScheme=default_8MB --library lib/Triscuit --output-dir build ${{ matrix.sketch }}
+      - name: Collect web flasher files
+        run: |
+          mkdir out
+          for f in bootloader partitions; do cp build/${{ matrix.sketch }}.ino.$f.bin out/$f.bin; done
+          cp build/${{ matrix.sketch }}.ino.bin out/firmware.bin
+          cp build/${{ matrix.sketch }}.ino.merged.bin out/triscuit-${{ matrix.name }}-full.bin
+          cp "$(find ~/.arduino15/packages/esp32/hardware/esp32 -name boot_app0.bin | head -1)" out/boot_app0.bin
+          ls -l out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.name }}
+          path: out
+  publish:
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages
+      cancel-in-progress: true
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: hub
+          path: web/hub
+      - uses: actions/download-artifact@v4
+        with:
+          name: node
+          path: web/node
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: web
+      - id: deploy
+        uses: actions/deploy-pages@v4
